@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificado de Participação — FEDERAMINAS</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; } html,body { margin:0; padding:0; background:#F4F4F4; }
+  body { font-family:'Space Grotesk',sans-serif; color:#0A0A0A; display:flex; flex-direction:column; align-items:center; padding:32px 16px; }
+  .cert-doc { position:relative; width:100%; max-width:640px; background:#fff; border:1.5px solid #ECECEC; border-radius:18px; padding:44px 34px; box-shadow:0 24px 60px rgba(10,10,10,0.10); overflow:hidden; display:none; }
+  .faixa { position:absolute; top:0; left:0; right:0; height:10px; background:#FF0066; }
+  .cab { display:flex; align-items:center; justify-content:space-between; margin:6px 0 36px; }
+  .cab b { font-weight:700; font-size:16px; } .cab span { font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#FF0066; }
+  .rotulo { font-family:'Space Mono',monospace; font-weight:700; font-size:12px; letter-spacing:0.22em; text-transform:uppercase; color:#8A8A8A; margin-bottom:22px; }
+  .certifica { margin:0 0 6px; font-size:15px; color:#5A5A5A; }
+  .nome { font-weight:600; font-size:32px; line-height:1.1; letter-spacing:-0.02em; margin-bottom:6px; }
+  .assoc { font-family:'Space Mono',monospace; font-size:13px; color:#FF0066; margin-bottom:24px; }
+  .corpo { margin:0; font-size:17px; line-height:1.5; color:#2A2A2A; }
+  .meta { display:flex; flex-wrap:wrap; gap:26px 44px; margin-top:36px; padding-top:26px; border-top:1px solid #EDEDED; }
+  .meta .k { font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8A8A8A; margin-bottom:4px; }
+  .meta .v { font-size:15px; font-weight:500; } .meta .cod { font-family:'Space Mono',monospace; font-weight:700; color:#FF0066; }
+  .assin { margin-top:34px; } .assin>div { width:220px; border-top:1.5px solid #0A0A0A; padding-top:8px; }
+  .assin b { font-weight:600; font-size:15px; display:block; } .assin span { font-family:'Space Mono',monospace; font-size:11px; color:#8A8A8A; }
+  .legal { margin-top:30px; padding-top:16px; border-top:1px solid #F0F0F0; font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:#B0B0B0; }
+  #estado { font-family:'Space Mono',monospace; font-size:13px; color:#8A8A8A; padding:60px 20px; text-align:center; }
+  .btn { display:none; width:100%; max-width:640px; margin-top:24px; padding:20px; border-radius:16px; background:#fff; border:1.5px solid #ECECEC; color:#0A0A0A; font-family:inherit; font-weight:600; font-size:18px; text-align:center; cursor:pointer; }
+  @media print { html,body{background:#fff;padding:0} .cert-doc{box-shadow:none;border:none;border-radius:0;max-width:none} .btn,#estado{display:none!important} @page{size:portrait;margin:14mm} }
+</style>
+</head>
+<body>
+<div id="estado">Carregando certificado…</div>
+<div class="cert-doc" id="doc">
+  <div class="faixa"></div>
+  <div class="cab"><b>FEDERAMINAS</b><span>Associações do Futuro</span></div>
+  <div class="rotulo">Certificado de Participação</div>
+  <p class="certifica">Certificamos que</p>
+  <div class="nome" id="c-nome"></div>
+  <div class="assoc" id="c-assoc"></div>
+  <p class="corpo">participou da sessão de conscientização em <strong>LGPD e Governança de Dados</strong>, no Circuito E-Minas, contribuindo como evidência de capacitação para o processo de adequação da entidade.</p>
+  <div class="meta">
+    <div><div class="k">Data</div><div class="v" id="c-data"></div></div>
+    <div><div class="k">Local</div><div class="v">Janaúba — MG</div></div>
+    <div><div class="k">Código de validação</div><div class="v cod" id="c-cod"></div></div>
+  </div>
+  <div class="assin"><div><b>Bernardo Grossi</b><span>Encarregado de Dados (DPO) · FEDERAMINAS</span></div></div>
+  <div class="legal">Grossi Law — Belo Horizonte · Atesta participação, não conformidade da entidade</div>
+</div>
+<button class="btn" id="b-print">Ver / baixar em PDF</button>
+<script>
+(function () {
+  var FN = 'https://dcbezwnlwcngrrsbssld.supabase.co/functions/v1/janauba';
+  var id = new URLSearchParams(location.search).get('id') || '';
+  var estado = document.getElementById('estado');
+  if (!/^[0-9a-f-]{36}$/.test(id)) { estado.textContent = 'Certificado não encontrado.'; return; }
+  fetch(FN + '/api/cert/' + id)
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (j) {
+      document.getElementById('c-nome').textContent = j.nome || 'Participante';
+      document.getElementById('c-assoc').textContent = j.associacao || '';
+      document.getElementById('c-data').textContent = j.data || '';
+      document.getElementById('c-cod').textContent = j.codigo || '';
+      estado.style.display = 'none';
+      document.getElementById('doc').style.display = 'block';
+      document.getElementById('b-print').style.display = 'block';
+      document.title = 'Certificado — ' + (j.nome || 'Participante');
+    })
+    .catch(function () { estado.textContent = 'Certificado não encontrado.'; });
+  document.getElementById('b-print').onclick = function () { try { window.print(); } catch (e) {} };
+})();
+</script>
+</body>
+</html>

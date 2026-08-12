@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Como está a sua casa? — Diagnóstico e Certificado</title>
+<meta name="description" content="Diagnóstico rápido de proteção de dados para associações — FEDERAMINAS · Associações do Futuro">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --pink:#FF0066; --ink:#0A0A0A; --soft:#5A5A5A; --mute:#8A8A8A; --line:#ECECEC; --line2:#EDEDED; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; padding:0; background:#F4F4F4; }
+  body { font-family:'Space Grotesk',sans-serif; color:var(--ink); }
+  button { font-family:inherit; cursor:pointer; border:none; background:none; padding:0; color:inherit; }
+  input { font-family:inherit; }
+  .mono { font-family:'Space Mono',monospace; }
+  #shell { width:100%; max-width:520px; margin:0 auto; min-height:100dvh; background:#fff; display:flex; flex-direction:column; }
+  .topo { display:flex; align-items:center; justify-content:space-between; padding:22px 28px 0; padding-top:calc(22px + env(safe-area-inset-top)); }
+  .topo b { font-weight:700; font-size:16px; letter-spacing:0.02em; }
+  .topo span { font-family:'Space Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--pink); }
+  .rodape { padding:16px 28px 24px; padding-bottom:calc(24px + env(safe-area-inset-bottom)); text-align:center; font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#B8B8B8; }
+  .kicker { display:flex; align-items:center; gap:14px; }
+  .kicker i { display:block; width:44px; height:3px; background:var(--pink); }
+  .kicker b { font-family:'Space Mono',monospace; font-weight:700; font-size:12px; letter-spacing:0.22em; text-transform:uppercase; }
+  .btn { display:block; width:100%; padding:22px; border-radius:16px; background:var(--pink); color:#fff; font-weight:600; font-size:20px; letter-spacing:-0.01em; text-align:center; transition:filter .15s, background .15s; }
+  .btn:active { filter:brightness(0.92); }
+  .btn.off { background:#D8D8D8; }
+  .ghost { display:block; width:100%; margin-top:12px; padding:14px; color:var(--mute); font-family:'Space Mono',monospace; font-size:13px; text-align:center; }
+  @keyframes pop { 0%{transform:scale(.6); opacity:0} 60%{transform:scale(1.08)} 100%{transform:scale(1); opacity:1} }
+  @keyframes rise { 0%{transform:translateY(14px); opacity:0} 100%{transform:translateY(0); opacity:1} }
+  .view { flex:1; display:none; flex-direction:column; animation:rise .4s ease both; }
+  .view.on { display:flex; }
+
+  /* intro */
+  #v-intro { justify-content:center; padding:40px 28px 48px; }
+  #v-intro h1 { margin:30px 0 20px; font-weight:600; font-size:42px; line-height:1.02; letter-spacing:-0.025em; }
+  #v-intro h1 em { font-style:normal; color:var(--pink); }
+  #v-intro .p1 { margin:0 0 14px; font-size:19px; line-height:1.45; color:var(--soft); }
+  #v-intro .p2 { margin:0 0 40px; font-family:'Space Mono',monospace; font-size:13px; color:var(--mute); }
+
+  /* quiz */
+  #v-quiz { padding:26px 28px 40px; }
+  .prog { display:flex; align-items:center; gap:14px; margin-bottom:8px; }
+  .trilho { flex:1; height:6px; border-radius:99px; background:var(--line2); overflow:hidden; }
+  #barra { height:100%; border-radius:99px; background:var(--pink); width:0%; transition:width .35s ease; }
+  #prognum { font-family:'Space Mono',monospace; font-weight:700; font-size:13px; color:var(--mute); }
+  #quizmiolo { flex:1; display:flex; flex-direction:column; justify-content:center; padding:24px 0; }
+  #porta { font-family:'Space Mono',monospace; font-weight:700; font-size:12px; letter-spacing:0.2em; text-transform:uppercase; color:var(--pink); margin-bottom:16px; }
+  #pergunta { margin:0 0 34px; font-weight:600; font-size:29px; line-height:1.14; letter-spacing:-0.02em; text-wrap:balance; }
+  .op { display:flex; align-items:center; gap:18px; width:100%; text-align:left; padding:20px 22px; margin-bottom:14px; border-radius:16px; background:#FAFAFA; border:1.5px solid var(--line); font-weight:500; font-size:18px; line-height:1.25; transition:border-color .15s, background .15s, transform .06s; }
+  .op:active { border-color:var(--pink); background:#fff; transform:scale(0.985); }
+  .op .e { font-size:28px; line-height:1; flex-shrink:0; }
+
+  /* resultado */
+  #v-result { padding:30px 28px 44px; }
+  .res-head { display:flex; flex-direction:column; align-items:center; text-align:center; padding:16px 0 30px; }
+  #res-circ { width:120px; height:120px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:60px; animation:pop .5s ease both; }
+  #res-tag { margin-top:22px; font-family:'Space Mono',monospace; font-weight:700; font-size:12px; letter-spacing:0.22em; text-transform:uppercase; }
+  #res-title { margin:10px 0 12px; font-weight:600; font-size:32px; line-height:1.06; letter-spacing:-0.02em; text-wrap:balance; }
+  #res-frase { margin:0; font-size:18px; line-height:1.45; color:var(--soft); max-width:400px; }
+  .recs-h { font-family:'Space Mono',monospace; font-weight:700; font-size:12px; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:16px; }
+  .rec { display:flex; gap:16px; padding:18px 0; border-top:1px solid var(--line2); }
+  .rec .n { font-family:'Space Mono',monospace; font-weight:700; font-size:15px; color:var(--pink); padding-top:2px; }
+  .rec .tip { font-size:18px; font-weight:500; line-height:1.3; }
+  .rec .pilar { margin-top:6px; font-family:'Space Mono',monospace; font-size:12px; color:var(--mute); }
+  #v-result .btn { margin-top:30px; }
+
+  /* formulário */
+  #v-form { justify-content:center; padding:34px 28px 44px; }
+  #v-form h2 { margin:24px 0 10px; font-weight:600; font-size:30px; line-height:1.06; letter-spacing:-0.02em; }
+  #v-form .exp { margin:0 0 20px; font-size:16px; line-height:1.45; color:var(--soft); }
+  .aviso { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; margin-bottom:24px; background:#FFF0F5; border-radius:12px; }
+  .aviso span { font-size:18px; line-height:1.3; }
+  .aviso p { margin:0; font-family:'Space Mono',monospace; font-size:12px; line-height:1.5; color:#8A3A5C; }
+  label.f { display:block; font-family:'Space Mono',monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:var(--mute); }
+  input.f { width:100%; margin:8px 0 20px; padding:16px 18px; border-radius:12px; border:1.5px solid var(--line); font-size:18px; color:var(--ink); background:#fff; -webkit-appearance:none; }
+  input.f:focus { outline:none; border-color:var(--pink); }
+  .lgpd { display:flex; gap:12px; align-items:flex-start; margin:2px 0 26px; }
+  .lgpd input { width:22px; height:22px; margin:1px 0 0; accent-color:var(--pink); flex-shrink:0; }
+  .lgpd span { font-size:13px; line-height:1.5; color:var(--soft); }
+  #form-erro { display:none; margin:0 0 14px; font-family:'Space Mono',monospace; font-size:13px; color:#C62828; }
+
+  /* certificado */
+  #v-cert { padding:24px 20px 40px; }
+  .conf { text-align:center; padding:14px 8px 26px; }
+  .conf .circ { width:84px; height:84px; margin:0 auto; border-radius:50%; background:#3FA34D; display:flex; align-items:center; justify-content:center; font-size:42px; box-shadow:0 14px 34px rgba(63,163,77,0.3); animation:pop .5s ease both; }
+  .conf h2 { margin:20px 0 8px; font-weight:600; font-size:28px; letter-spacing:-0.02em; }
+  .conf p { margin:0 auto; max-width:400px; font-size:16px; line-height:1.45; color:var(--soft); }
+  .cert-doc { position:relative; background:#fff; border:1.5px solid var(--line); border-radius:18px; padding:44px 34px; box-shadow:0 24px 60px rgba(10,10,10,0.10); overflow:hidden; animation:rise .45s ease both; }
+  .cert-doc .faixa { position:absolute; top:0; left:0; right:0; height:10px; background:var(--pink); }
+  .cert-doc .cab { display:flex; align-items:center; justify-content:space-between; margin-top:6px; margin-bottom:36px; }
+  .cert-doc .cab b { font-weight:700; font-size:16px; }
+  .cert-doc .cab span { font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--pink); }
+  .cert-doc .rotulo { font-family:'Space Mono',monospace; font-weight:700; font-size:12px; letter-spacing:0.22em; text-transform:uppercase; color:var(--mute); margin-bottom:22px; }
+  .cert-doc .certifica { margin:0 0 6px; font-size:15px; color:var(--soft); }
+  .cert-doc .nome { font-weight:600; font-size:32px; line-height:1.1; letter-spacing:-0.02em; margin-bottom:6px; text-wrap:balance; }
+  .cert-doc .assoc { font-family:'Space Mono',monospace; font-size:13px; color:var(--pink); margin-bottom:24px; }
+  .cert-doc .corpo { margin:0; font-size:17px; line-height:1.5; color:#2A2A2A; max-width:460px; }
+  .cert-doc .meta { display:flex; flex-wrap:wrap; gap:26px 44px; margin-top:36px; padding-top:26px; border-top:1px solid var(--line2); }
+  .cert-doc .meta .k { font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--mute); margin-bottom:4px; }
+  .cert-doc .meta .v { font-size:15px; font-weight:500; }
+  .cert-doc .meta .v.cod { font-family:'Space Mono',monospace; font-weight:700; color:var(--pink); }
+  .cert-doc .assin { margin-top:34px; }
+  .cert-doc .assin > div { width:220px; border-top:1.5px solid var(--ink); padding-top:8px; }
+  .cert-doc .assin b { font-weight:600; font-size:15px; display:block; }
+  .cert-doc .assin span { font-family:'Space Mono',monospace; font-size:11px; color:var(--mute); }
+  .cert-doc .legal { margin-top:30px; padding-top:16px; border-top:1px solid #F0F0F0; font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:#B0B0B0; }
+  .btn2 { display:block; width:100%; margin-top:24px; padding:20px; border-radius:16px; background:#fff; border:1.5px solid var(--line); color:var(--ink); font-weight:600; font-size:18px; text-align:center; }
+  .btn2:active { border-color:var(--pink); }
+
+  @media print {
+    html, body { background:#fff; }
+    body * { visibility:hidden; }
+    .cert-doc, .cert-doc * { visibility:visible; }
+    .cert-doc { position:fixed; inset:0; margin:0; width:100%; height:100%; box-shadow:none; border-radius:0; border:none; }
+    .noprint { display:none !important; }
+    @page { size:portrait; margin:14mm; }
+  }
+</style>
+</head>
+<body>
+<div id="shell">
+  <div class="topo noprint">
+    <b>FEDERAMINAS</b>
+    <span>Associações do Futuro</span>
+  </div>
+
+  <!-- INTRO -->
+  <div class="view" id="v-intro">
+    <div class="kicker"><i></i><b>Diagnóstico + Certificado</b></div>
+    <h1>Como está a <em>sua casa</em>?</h1>
+    <p class="p1">Cinco portas, dois minutos. No fim, você descobre onde arrumar — e recebe o certificado da palestra no seu e-mail.</p>
+    <p class="p2">Toque em uma resposta e siga. Sem certo ou errado.</p>
+    <button class="btn" id="b-start">Abrir a primeira porta →</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="view" id="v-quiz">
+    <div class="prog"><div class="trilho"><div id="barra"></div></div><div id="prognum">1 / 5</div></div>
+    <div id="quizmiolo">
+      <div id="porta"></div>
+      <h2 id="pergunta"></h2>
+      <div id="opcoes"></div>
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="view" id="v-result">
+    <div class="res-head">
+      <div id="res-circ"></div>
+      <div id="res-tag"></div>
+      <h2 id="res-title"></h2>
+      <p id="res-frase"></p>
+    </div>
+    <div class="recs-h">Suas 3 primeiras arrumações</div>
+    <div id="recs"></div>
+    <button class="btn" id="b-goform">Receber o certificado da palestra →</button>
+    <button class="ghost noprint" id="b-refazer1">refazer o diagnóstico</button>
+  </div>
+
+  <!-- FORMULÁRIO -->
+  <div class="view" id="v-form">
+    <div class="kicker"><i></i><b>Certificado da palestra</b></div>
+    <h2>Pra onde enviamos?</h2>
+    <p class="exp">Enviamos seu certificado de participação por e-mail. Ele vale como evidência de conscientização para a adequação da entidade.</p>
+    <div class="aviso"><span>ℹ️</span><p>O certificado é da sua presença na palestra — não tem relação com o resultado do diagnóstico acima.</p></div>
+    <label class="f" for="f-nome">Seu nome</label>
+    <input class="f" id="f-nome" placeholder="Nome completo" autocomplete="name">
+    <label class="f" for="f-assoc">Associação</label>
+    <input class="f" id="f-assoc" placeholder="Nome da entidade" autocomplete="organization">
+    <label class="f" for="f-email">E-mail</label>
+    <input class="f" id="f-email" placeholder="voce@email.com" type="email" autocomplete="email" inputmode="email">
+    <div class="lgpd">
+      <input type="checkbox" id="f-lgpd">
+      <span>Autorizo o uso do meu nome e e-mail <b>somente</b> para emitir e enviar este certificado. As respostas do diagnóstico entram apenas na estatística agregada da sala, sem identificação.</span>
+    </div>
+    <p id="form-erro"></p>
+    <button class="btn off" id="b-enviar">Enviar meu certificado</button>
+  </div>
+
+  <!-- CERTIFICADO -->
+  <div class="view" id="v-cert">
+    <div class="conf noprint">
+      <div class="circ">✉️</div>
+      <h2 id="c-oi">Prontinho!</h2>
+      <p>Seu certificado de participação na palestra será enviado para <strong id="c-email" style="color:#0A0A0A;"></strong>. Abaixo, uma prévia.</p>
+    </div>
+    <div class="cert-doc">
+      <div class="faixa"></div>
+      <div class="cab"><b>FEDERAMINAS</b><span>Associações do Futuro</span></div>
+      <div class="rotulo">Certificado de Participação</div>
+      <p class="certifica">Certificamos que</p>
+      <div class="nome" id="c-nome"></div>
+      <div class="assoc" id="c-assoc"></div>
+      <p class="corpo">participou da sessão de conscientização em <strong style="font-weight:600;">LGPD e Governança de Dados</strong>, no Circuito E-Minas, contribuindo como evidência de capacitação para o processo de adequação da entidade.</p>
+      <div class="meta">
+        <div><div class="k">Data</div><div class="v" id="c-data"></div></div>
+        <div><div class="k">Local</div><div class="v">Janaúba — MG</div></div>
+        <div><div class="k">Código de validação</div><div class="v cod" id="c-cod"></div></div>
+      </div>
+      <div class="assin"><div><b>Bernardo Grossi</b><span>Encarregado de Dados (DPO) · FEDERAMINAS</span></div></div>
+      <div class="legal">Grossi Law — Belo Horizonte · Atesta participação, não conformidade da entidade</div>
+    </div>
+    <button class="btn2 noprint" id="b-print">Ver / baixar agora</button>
+    <button class="ghost noprint" id="b-refazer2">fazer de novo</button>
+  </div>
+
+  <div class="rodape noprint">Grossi Law — Belo Horizonte</div>
+</div>
+
+<script>
+(function () {
+  var BASE = 'https://dcbezwnlwcngrrsbssld.supabase.co/functions/v1/janauba';
+  var EVENTO = 'janauba';
+  var KEY = 'af_jan_v1';
+
+  var QUESTIONS = [
+    { porta: 'A gaveta', pergunta: 'Onde ficam os dados dos associados?',
+      options: [
+        { e: '🗄️', t: 'Num arquivo lá na associação', v: 2 },
+        { e: '📱', t: 'Num computador na associação, no celular dos diretores e no computador de alguns deles', v: 1 },
+        { e: '🤷', t: 'Sabe-se lá', v: 0 } ],
+      tip: 'Junte os cadastros num lugar só e organizado.', pilar: 'Pilar: Documentos prontos' },
+    { porta: 'A chave', pergunta: 'Quem tem acesso à lista de associados?',
+      options: [
+        { e: '🔑', t: 'Só quem precisa e isso está documentado', v: 2 },
+        { e: '🚪', t: 'A diretoria toda', v: 1 },
+        { e: '🎉', t: 'Muita gente', v: 0 } ],
+      tip: 'Combine — e registre — quem pode ver a lista de associados.', pilar: 'Pilar: Documentos prontos' },
+    { porta: 'O porteiro', pergunta: 'Tem alguém responsável por dados na entidade?',
+      options: [
+        { e: '👤', t: 'Tem, com nome', v: 2 },
+        { e: '🫥', t: 'Mais ou menos', v: 1 },
+        { e: '❌', t: 'Ninguém', v: 0 } ],
+      tip: 'Aponte um responsável por dados — pode ser voluntário.', pilar: 'Pilar: Canal do encarregado' },
+    { porta: 'A campainha', pergunta: 'Se um associado pedir para sair ou corrigir seu cadastro, quem dá conta?',
+      options: [
+        { e: '✅', t: 'Temos um procedimento para isso', v: 2 },
+        { e: '😅', t: 'A gente dá um jeito na hora', v: 1 },
+        { e: '🙈', t: 'Não faço ideia', v: 0 } ],
+      tip: 'Tenha um procedimento simples pra atender o associado.', pilar: 'Pilar: Canal do encarregado' },
+    { porta: 'O extintor', pergunta: 'Se vazam dados ou clonam o perfil do diretor ou da associação, sabe a quem recorrer?',
+      options: [
+        { e: '🧯', t: 'Claro', v: 2 },
+        { e: '🤔', t: 'Acho que sim', v: 1 },
+        { e: '😱', t: 'Socorro', v: 0 } ],
+      tip: 'Saiba a quem recorrer numa emergência.', pilar: 'Pilar: Resposta coletiva' }
+  ];
+
+  var S = { view: 'intro', answers: [], rid: null, nome: '', assoc: '', email: '', code: '', date: '' };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && saved.view) S = saved;
+  } catch (e) {}
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+
+  function show(view) {
+    S.view = view; save();
+    var vs = document.querySelectorAll('.view');
+    for (var i = 0; i < vs.length; i++) vs[i].classList.remove('on');
+    var el = $('v-' + view);
+    el.classList.add('on');
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    window.scrollTo(0, 0);
+  }
+
+  // ---- rede (com repetição em caso de falha de sinal no evento) ----
+  function postJSON(path, body, tries, cb) {
+    fetch(BASE + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json().then(function (j) { cb(r.ok ? null : (j.erro || 'erro'), j); }); })
+      .catch(function () {
+        if (tries > 1) setTimeout(function () { postJSON(path, body, tries - 1, cb); }, 1200);
+        else cb('rede', null);
+      });
+  }
+
+  // ---- quiz ----
+  function renderQuiz() {
+    var i = S.answers.length;
+    if (i >= QUESTIONS.length) return;
+    var q = QUESTIONS[i];
+    $('barra').style.width = (i / QUESTIONS.length * 100) + '%';
+    $('prognum').textContent = (i + 1) + ' / ' + QUESTIONS.length;
+    $('porta').textContent = q.porta;
+    $('pergunta').textContent = q.pergunta;
+    var box = $('opcoes'); box.innerHTML = '';
+    q.options.forEach(function (op) {
+      var b = document.createElement('button');
+      b.className = 'op';
+      var e = document.createElement('span'); e.className = 'e'; e.textContent = op.e;
+      var t = document.createElement('span'); t.textContent = op.t;
+      b.appendChild(e); b.appendChild(t);
+      b.onclick = function () { answer(op.v); };
+      box.appendChild(b);
+    });
+  }
+
+  function answer(v) {
+    S.answers.push(v); save();
+    if (S.answers.length >= QUESTIONS.length) {
+      // registra a resposta anônima já no resultado — o painel da sala conta na hora
+      postJSON('/api/resposta', { evento: EVENTO, respostas: S.answers }, 3, function (err, j) {
+        if (!err && j && j.id) { S.rid = j.id; save(); }
+      });
+      renderResult(); show('result');
+    } else {
+      renderQuiz();
+      var m = $('quizmiolo');
+      m.style.animation = 'none'; void m.offsetWidth; m.style.animation = 'rise .3s ease both';
+    }
+  }
+
+  // ---- resultado ----
+  function computeResult() {
+    var total = 0;
+    for (var i = 0; i < S.answers.length; i++) total += (S.answers[i] || 0);
+    var r;
+    if (total >= 8) r = { color: '#3FA34D', glow: 'rgba(63,163,77,0.35)', emoji: '🟢', tag: 'Casa arrumada', title: 'Sua casa está em ordem.', frase: 'Falta pouco pra ganhar o selo. Veja os últimos ajustes:' };
+    else if (total >= 5) r = { color: '#F2B233', glow: 'rgba(242,178,51,0.35)', emoji: '🟡', tag: 'Umas pontas soltas', title: 'A base existe — dá pra resolver rápido.', frase: 'Nada grave. Comece por estas três arrumações:' };
+    else r = { color: '#FF0066', glow: 'rgba(255,0,102,0.30)', emoji: '🔴', tag: 'Hora de arrumar', title: 'A casa precisa de uma arrumada.', frase: 'E você não está sozinho pra isso. Comece por aqui:' };
+    var ranked = QUESTIONS.map(function (q, i) { return { q: q, v: (S.answers[i] != null ? S.answers[i] : 0), i: i }; })
+      .sort(function (a, b) { return a.v - b.v || a.i - b.i; }).slice(0, 3);
+    r.recs = ranked.map(function (x, idx) { return { n: (idx + 1 < 10 ? '0' : '') + (idx + 1), tip: x.q.tip, pilar: x.q.pilar }; });
+    return r;
+  }
+
+  function renderResult() {
+    var r = computeResult();
+    var c = $('res-circ');
+    c.style.background = r.color;
+    c.style.boxShadow = '0 16px 40px ' + r.glow;
+    c.textContent = r.emoji;
+    c.style.animation = 'none'; void c.offsetWidth; c.style.animation = 'pop .5s ease both';
+    $('res-tag').textContent = r.tag; $('res-tag').style.color = r.color;
+    $('res-title').textContent = r.title;
+    $('res-frase').textContent = r.frase;
+    var box = $('recs'); box.innerHTML = '';
+    r.recs.forEach(function (rec) {
+      var d = document.createElement('div'); d.className = 'rec';
+      var n = document.createElement('div'); n.className = 'n'; n.textContent = rec.n;
+      var body = document.createElement('div'); body.style.flex = '1';
+      var tip = document.createElement('div'); tip.className = 'tip'; tip.textContent = rec.tip;
+      var pil = document.createElement('div'); pil.className = 'pilar'; pil.textContent = rec.pilar;
+      body.appendChild(tip); body.appendChild(pil);
+      d.appendChild(n); d.appendChild(body);
+      box.appendChild(d);
+    });
+  }
+
+  // ---- formulário ----
+  // O botão fica sempre clicável (autofill de celular nem sempre dispara
+  // "input"); cinza é só visual, e o toque diz exatamente o que falta.
+  function faltas() {
+    var f = [];
+    if (!$('f-nome').value.trim()) f.push('seu nome');
+    if (!$('f-assoc').value.trim()) f.push('a associação');
+    if (!/.+@.+\..+/.test($('f-email').value.trim())) f.push('um e-mail válido');
+    if (!$('f-lgpd').checked) f.push('a autorização de uso do e-mail');
+    return f;
+  }
+  function validate() {
+    var ok = faltas().length === 0;
+    $('b-enviar').className = ok ? 'btn' : 'btn off';
+    return ok;
+  }
+  ['f-nome', 'f-assoc', 'f-email'].forEach(function (id) { $(id).addEventListener('input', validate); });
+  $('f-lgpd').addEventListener('change', validate);
+
+  var enviando = false;
+  function submitForm() {
+    if (enviando) return;
+    var f = faltas();
+    var msgEl = $('form-erro');
+    if (f.length) {
+      msgEl.textContent = 'Falta preencher: ' + f.join(', ') + '.';
+      msgEl.style.display = 'block';
+      validate();
+      return;
+    }
+    msgEl.style.display = 'none';
+    enviando = true;
+    var btn = $('b-enviar');
+    btn.textContent = 'Enviando…';
+    var body = {
+      evento: EVENTO, id: S.rid,
+      nome: $('f-nome').value.trim(), associacao: $('f-assoc').value.trim(),
+      email: $('f-email').value.trim(), respostas: S.answers
+    };
+    postJSON('/api/submit', body, 3, function (err, j) {
+      enviando = false;
+      btn.textContent = 'Enviar meu certificado';
+      if (err || !j || !j.codigo) {
+        msgEl.textContent = err === 'rede' ? 'Sem sinal agora. Toque de novo em enviar — sua resposta fica guardada aqui no aparelho.' : ('Não deu certo: ' + (err || 'tente de novo.'));
+        msgEl.style.display = 'block';
+        return;
+      }
+      S.rid = j.id; S.nome = body.nome; S.assoc = body.associacao; S.email = body.email;
+      S.code = j.codigo; S.date = j.data; save();
+      renderCert(); show('cert');
+    });
+  }
+
+  function renderCert() {
+    var primeiro = (S.nome || '').trim().split(/\s+/)[0] || '';
+    $('c-oi').textContent = 'Prontinho' + (primeiro ? ', ' + primeiro : '') + '!';
+    $('c-email').textContent = S.email;
+    $('c-nome').textContent = S.nome || 'Participante';
+    $('c-assoc').textContent = S.assoc || '';
+    $('c-data').textContent = S.date || '';
+    $('c-cod').textContent = S.code || '';
+  }
+
+  function restart() {
+    S = { view: 'intro', answers: [], rid: null, nome: '', assoc: '', email: '', code: '', date: '' };
+    save(); show('intro');
+  }
+
+  // ---- ligações ----
+  $('b-start').onclick = function () { S.answers = []; S.rid = null; save(); renderQuiz(); show('quiz'); };
+  $('b-goform').onclick = function () { show('form'); validate(); };
+  $('b-refazer1').onclick = restart;
+  $('b-refazer2').onclick = restart;
+  $('b-enviar').onclick = submitForm;
+  $('b-print').onclick = function () { try { window.print(); } catch (e) {} };
+
+  // ---- retomada ----
+  if (S.view === 'quiz' && S.answers.length < QUESTIONS.length) { renderQuiz(); show('quiz'); }
+  else if (S.view === 'result' && S.answers.length === QUESTIONS.length) { renderResult(); show('result'); }
+  else if (S.view === 'form' && S.answers.length === QUESTIONS.length) { renderResult(); show('form'); validate(); }
+  else if (S.view === 'cert' && S.code) { renderCert(); show('cert'); }
+  else show('intro');
+})();
+</script>
+</body>
+</html>

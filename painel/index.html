@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel ao vivo — Como estão as casas de Janaúba?</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --pink:#FF0066; --verde:#3FA34D; --amarelo:#F2B233; --card:#141414; --mute:#8A8A8A; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; padding:0; background:#0A0A0A; color:#fff; }
+  body { font-family:'Space Grotesk',sans-serif; padding:clamp(24px,4vw,56px) clamp(20px,4.5vw,64px); }
+  .mono { font-family:'Space Mono',monospace; }
+  @keyframes grow { 0%{transform:scaleX(0)} 100%{transform:scaleX(1)} }
+  @keyframes pulso { 0%{transform:scale(1)} 40%{transform:scale(1.06)} 100%{transform:scale(1)} }
+
+  .head { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:clamp(24px,3.5vw,44px); }
+  .kicker { display:flex; align-items:center; gap:16px; margin-bottom:18px; }
+  .kicker i { display:block; width:56px; height:3px; background:var(--pink); }
+  .kicker b { font-family:'Space Mono',monospace; font-weight:700; font-size:clamp(11px,1vw,14px); letter-spacing:0.28em; text-transform:uppercase; color:var(--pink); }
+  h1 { margin:0; font-weight:600; font-size:clamp(30px,4.2vw,56px); line-height:1.0; letter-spacing:-0.03em; }
+  h1 em { font-style:normal; color:var(--pink); }
+  .contador { text-align:right; }
+  .contador .n { font-weight:700; font-size:clamp(48px,6.5vw,88px); line-height:0.9; color:var(--pink); }
+  .contador .n.pulso { animation:pulso .5s ease; }
+  .contador .l { font-family:'Space Mono',monospace; font-size:clamp(10px,1vw,14px); letter-spacing:0.16em; text-transform:uppercase; color:var(--mute); margin-top:6px; }
+
+  #vazio { padding:80px 0; text-align:center; color:var(--mute); font-size:clamp(16px,1.6vw,22px); font-family:'Space Mono',monospace; }
+  #cheio { display:none; }
+
+  .faixas { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(12px,1.5vw,20px); margin-bottom:clamp(28px,3.5vw,48px); }
+  .fx { background:var(--card); border-radius:20px; padding:clamp(18px,2.2vw,30px) clamp(20px,2.4vw,32px); }
+  .fx .emoji { font-size:clamp(30px,3.8vw,52px); }
+  .fx .pct { font-weight:700; font-size:clamp(30px,4.2vw,56px); line-height:1; margin-top:8px; }
+  .fx .lab { font-family:'Space Mono',monospace; font-size:clamp(9px,1vw,14px); color:var(--mute); margin-top:8px; letter-spacing:0.1em; text-transform:uppercase; }
+  .fx.v { border-left:6px solid var(--verde); }
+  .fx.a { border-left:6px solid var(--amarelo); }
+  .fx.r { border-left:6px solid var(--pink); }
+
+  .sec-h { font-family:'Space Mono',monospace; font-weight:700; font-size:clamp(10px,1vw,14px); letter-spacing:0.2em; text-transform:uppercase; color:var(--mute); margin-bottom:22px; }
+  .pq { margin-bottom:clamp(16px,2vw,26px); }
+  .pq .linha { display:flex; justify-content:space-between; align-items:baseline; gap:16px; margin-bottom:10px; }
+  .pq .porta { font-weight:600; font-size:clamp(15px,1.6vw,22px); }
+  .pq .perg { font-family:'Space Mono',monospace; font-size:clamp(10px,1vw,13px); color:var(--mute); text-align:right; }
+  .pq .barra { display:flex; height:clamp(26px,2.8vw,38px); border-radius:10px; overflow:hidden; background:var(--card); }
+  .pq .seg { transform-origin:left; animation:grow .6s ease both; transition:width .8s cubic-bezier(.2,.8,.2,1); }
+  .pq .seg.g { background:var(--verde); }
+  .pq .seg.y { background:var(--amarelo); }
+  .pq .seg.r { background:var(--pink); }
+
+  .destaques { display:grid; grid-template-columns:1fr 1fr; gap:clamp(12px,1.5vw,20px); margin-top:clamp(24px,3vw,40px); }
+  .dst { background:var(--card); border-radius:20px; padding:clamp(18px,2.2vw,28px) clamp(20px,2.4vw,32px); }
+  .dst .k { font-family:'Space Mono',monospace; font-size:clamp(9px,1vw,13px); letter-spacing:0.14em; text-transform:uppercase; color:var(--mute); }
+  .dst .v { font-weight:600; font-size:clamp(18px,2.3vw,30px); margin-top:10px; }
+  .dst .v.ruim { color:var(--pink); }
+  .dst .v.bom { color:var(--verde); }
+
+  .pe { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-top:clamp(28px,3.8vw,52px); padding-top:24px; border-top:1px solid #222; }
+  .pe .st { font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#555; }
+  .pe .sp { flex:1; }
+  .pe button { font-family:'Space Mono',monospace; font-size:13px; padding:12px 22px; border-radius:10px; border:none; background:#1E1E1E; color:var(--mute); cursor:pointer; }
+  .pe button:hover { color:#fff; }
+  #admin { display:none; gap:14px; }
+  @media (max-width:760px) {
+    .faixas { grid-template-columns:1fr; }
+    .destaques { grid-template-columns:1fr; }
+    .contador { text-align:left; }
+    .pq .perg { display:none; }
+  }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <div class="kicker"><i></i><b>Painel ao vivo · FEDERAMINAS</b></div>
+      <h1>Como estão as casas de <em>Janaúba</em>?</h1>
+    </div>
+    <div class="contador">
+      <div class="n" id="n">0</div>
+      <div class="l">casas no diagnóstico</div>
+    </div>
+  </div>
+
+  <div id="vazio">Aguardando as primeiras respostas… aponte o celular para o QR.</div>
+
+  <div id="cheio">
+    <div class="faixas">
+      <div class="fx v"><div class="emoji">🟢</div><div class="pct" id="vpct">0%</div><div class="lab">Casa arrumada · <span id="vn">0</span></div></div>
+      <div class="fx a"><div class="emoji">🟡</div><div class="pct" id="apct">0%</div><div class="lab">Pontas soltas · <span id="an">0</span></div></div>
+      <div class="fx r"><div class="emoji">🔴</div><div class="pct" id="rpct">0%</div><div class="lab">Hora de arrumar · <span id="rn">0</span></div></div>
+    </div>
+
+    <div class="sec-h">Porta a porta</div>
+    <div id="portas"></div>
+
+    <div class="destaques">
+      <div class="dst"><div class="k">A porta mais bagunçada</div><div class="v ruim" id="messy">—</div></div>
+      <div class="dst"><div class="k">A porta mais arrumada</div><div class="v bom" id="tidy">—</div></div>
+    </div>
+  </div>
+
+  <div class="pe">
+    <div id="admin">
+      <button id="b-semear">semear demonstração</button>
+      <button id="b-zerar-demo">zerar demonstração</button>
+      <button id="b-zerar-tudo">zerar TUDO</button>
+    </div>
+    <div class="sp"></div>
+    <div class="st" id="status">Grossi Law — Belo Horizonte</div>
+  </div>
+
+<script>
+(function () {
+  var BASE = 'https://dcbezwnlwcngrrsbssld.supabase.co/functions/v1/janauba';
+  var EVENTO = 'janauba';
+  var PORTAS = [
+    { porta: 'A gaveta', perg: 'Onde ficam os dados dos associados?' },
+    { porta: 'A chave', perg: 'Quem tem acesso à lista de associados?' },
+    { porta: 'O porteiro', perg: 'Tem alguém responsável por dados na entidade?' },
+    { porta: 'A campainha', perg: 'Quem dá conta de um pedido do associado?' },
+    { porta: 'O extintor', perg: 'Sabe a quem recorrer numa emergência?' }
+  ];
+  var chave = new URLSearchParams(location.search).get('chave') || '';
+  if (chave) document.getElementById('admin').style.display = 'flex';
+
+  var lastN = -1;
+  function $(id) { return document.getElementById(id); }
+
+  // monta as 5 barras uma vez
+  var portasBox = $('portas');
+  PORTAS.forEach(function (p, i) {
+    var d = document.createElement('div'); d.className = 'pq';
+    d.innerHTML = '<div class="linha"><div class="porta">' + p.porta + '</div><div class="perg">' + p.perg + '</div></div>' +
+      '<div class="barra"><div class="seg g" id="sg' + i + '" style="width:0%"></div><div class="seg y" id="sy' + i + '" style="width:0%"></div><div class="seg r" id="sr' + i + '" style="width:0%"></div></div>';
+    portasBox.appendChild(d);
+  });
+
+  function render(j) {
+    var n = j.n || 0;
+    var elN = $('n');
+    elN.textContent = n;
+    if (lastN >= 0 && n > lastN) { elN.classList.remove('pulso'); void elN.offsetWidth; elN.classList.add('pulso'); }
+    lastN = n;
+    $('vazio').style.display = n ? 'none' : 'block';
+    $('cheio').style.display = n ? 'block' : 'none';
+    if (!n) return;
+    var pct = function (x) { return Math.round(x / n * 100) + '%'; };
+    $('vpct').textContent = pct(j.buckets.v); $('vn').textContent = j.buckets.v;
+    $('apct').textContent = pct(j.buckets.a); $('an').textContent = j.buckets.a;
+    $('rpct').textContent = pct(j.buckets.r); $('rn').textContent = j.buckets.r;
+    var medias = [];
+    j.porPergunta.forEach(function (q, i) {
+      var tot = q.g + q.y + q.r || 1;
+      $('sg' + i).style.width = (q.g / tot * 100) + '%';
+      $('sy' + i).style.width = (q.y / tot * 100) + '%';
+      $('sr' + i).style.width = (q.r / tot * 100) + '%';
+      medias.push({ i: i, avg: (q.g * 2 + q.y) / tot });
+    });
+    var messy = medias[0], tidy = medias[0];
+    medias.forEach(function (m) { if (m.avg < messy.avg) messy = m; if (m.avg > tidy.avg) tidy = m; });
+    $('messy').textContent = PORTAS[messy.i].porta;
+    $('tidy').textContent = PORTAS[tidy.i].porta;
+  }
+
+  var falhas = 0;
+  function poll() {
+    fetch(BASE + '/api/agregado?evento=' + encodeURIComponent(EVENTO))
+      .then(function (r) { return r.json(); })
+      .then(function (j) { falhas = 0; $('status').textContent = 'Grossi Law — Belo Horizonte · ao vivo'; render(j); })
+      .catch(function () {
+        falhas++;
+        if (falhas > 2) $('status').textContent = 'reconectando…';
+      });
+  }
+  poll();
+  setInterval(poll, 2500);
+
+  function admin(acao) {
+    fetch(BASE + '/api/admin', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chave: chave, acao: acao, evento: EVENTO })
+    }).then(function (r) { return r.json(); }).then(function () { poll(); });
+  }
+  $('b-semear').onclick = function () { admin('semear'); };
+  $('b-zerar-demo').onclick = function () { admin('zerar-demo'); };
+  $('b-zerar-tudo').onclick = function () { if (confirm('Apagar TODAS as respostas do evento? Isso inclui os dados dos certificados.')) admin('zerar-tudo'); };
+})();
+</script>
+</body>
+</html>
